@@ -1,0 +1,1455 @@
+{
+	"id": "2dc29094-7bd6-49ed-886d-65a459e6b583",
+	"name": "Flight Management System — Local CRUD and validation",
+	"timestamp": "2026-12-02T20:21:20.155Z",
+	"collection_id": "59114617-f90a468b-98dc-455e-8ee6-e010423938a5",
+	"folder_id": 0,
+	"environment_id": "0",
+	"totalPass": 68,
+	"delay": 0,
+	"persist": true,
+	"status": "finished",
+	"startedAt": "2026-12-02T20:21:16.016Z",
+	"totalFail": 0,
+	"results": [
+		{
+			"id": "37c2397d-ba3b-4c4d-b36c-4570ad07f5f6",
+			"name": "00 — Health and initialize test run",
+			"url": "http://localhost:8080/actuator/health",
+			"time": 75,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"HTTP 200": true,
+				"Application is UP": true
+			},
+			"testPassFailCounts": {
+				"HTTP 200": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Application is UP": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				75
+			],
+			"allTests": [
+				{
+					"HTTP 200": true,
+					"Application is UP": true
+				}
+			]
+		},
+		{
+			"id": "0d417263-4616-4a86-86c1-00d5cb80c7ec",
+			"name": "Create origin airport",
+			"url": "http://localhost:8080/api/airports",
+			"time": 177,
+			"responseCode": {
+				"code": 201,
+				"name": "Created"
+			},
+			"tests": {
+				"HTTP 201": true,
+				"Generated numeric ID": true
+			},
+			"testPassFailCounts": {
+				"HTTP 201": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Generated numeric ID": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				177
+			],
+			"allTests": [
+				{
+					"HTTP 201": true,
+					"Generated numeric ID": true
+				}
+			]
+		},
+		{
+			"id": "46c40c76-aced-48ad-97c1-dca9499ec56c",
+			"name": "Create destination airport",
+			"url": "http://localhost:8080/api/airports",
+			"time": 16,
+			"responseCode": {
+				"code": 201,
+				"name": "Created"
+			},
+			"tests": {
+				"HTTP 201": true,
+				"Generated numeric ID": true
+			},
+			"testPassFailCounts": {
+				"HTTP 201": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Generated numeric ID": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				16
+			],
+			"allTests": [
+				{
+					"HTTP 201": true,
+					"Generated numeric ID": true
+				}
+			]
+		},
+		{
+			"id": "5bfbb537-fd5f-4cfa-9dfe-39bc3a5b5a75",
+			"name": "List airports",
+			"url": "http://localhost:8080/api/airports",
+			"time": 19,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"HTTP 200": true,
+				"Created record is listed": true
+			},
+			"testPassFailCounts": {
+				"HTTP 200": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Created record is listed": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				19
+			],
+			"allTests": [
+				{
+					"HTTP 200": true,
+					"Created record is listed": true
+				}
+			]
+		},
+		{
+			"id": "a0a662a9-5494-4aa0-9481-28c697d6b304",
+			"name": "Get airports by ID",
+			"url": "http://localhost:8080/api/airports/1",
+			"time": 22,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"HTTP 200": true,
+				"Correct ID": true
+			},
+			"testPassFailCounts": {
+				"HTTP 200": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Correct ID": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				22
+			],
+			"allTests": [
+				{
+					"HTTP 200": true,
+					"Correct ID": true
+				}
+			]
+		},
+		{
+			"id": "221ce7ec-e3d5-499d-8ec2-76b2b6e77ce5",
+			"name": "Update airports",
+			"url": "http://localhost:8080/api/airports/1",
+			"time": 40,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"HTTP 200": true,
+				"Updated name": true
+			},
+			"testPassFailCounts": {
+				"HTTP 200": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Updated name": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				40
+			],
+			"allTests": [
+				{
+					"HTTP 200": true,
+					"Updated name": true
+				}
+			]
+		},
+		{
+			"id": "021ecf0c-606f-4ffe-8be1-b30bc27d20c0",
+			"name": "Create airline",
+			"url": "http://localhost:8080/api/airlines",
+			"time": 34,
+			"responseCode": {
+				"code": 201,
+				"name": "Created"
+			},
+			"tests": {
+				"HTTP 201": true,
+				"Generated numeric ID": true
+			},
+			"testPassFailCounts": {
+				"HTTP 201": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Generated numeric ID": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				34
+			],
+			"allTests": [
+				{
+					"HTTP 201": true,
+					"Generated numeric ID": true
+				}
+			]
+		},
+		{
+			"id": "c6f35a1b-94c3-4410-8887-97e47c38d460",
+			"name": "List airlines",
+			"url": "http://localhost:8080/api/airlines",
+			"time": 13,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"HTTP 200": true,
+				"Created record is listed": true
+			},
+			"testPassFailCounts": {
+				"HTTP 200": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Created record is listed": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				13
+			],
+			"allTests": [
+				{
+					"HTTP 200": true,
+					"Created record is listed": true
+				}
+			]
+		},
+		{
+			"id": "69a2342f-1fa0-4e1e-b85d-a15c95c0789a",
+			"name": "Get airlines by ID",
+			"url": "http://localhost:8080/api/airlines/1",
+			"time": 13,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"HTTP 200": true,
+				"Correct ID": true
+			},
+			"testPassFailCounts": {
+				"HTTP 200": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Correct ID": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				13
+			],
+			"allTests": [
+				{
+					"HTTP 200": true,
+					"Correct ID": true
+				}
+			]
+		},
+		{
+			"id": "3c464e22-9aa5-4a40-9f29-8ef444e71f39",
+			"name": "Update airlines",
+			"url": "http://localhost:8080/api/airlines/1",
+			"time": 19,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"HTTP 200": true,
+				"Updated name": true
+			},
+			"testPassFailCounts": {
+				"HTTP 200": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Updated name": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				19
+			],
+			"allTests": [
+				{
+					"HTTP 200": true,
+					"Updated name": true
+				}
+			]
+		},
+		{
+			"id": "8b7860fe-1141-48ca-b953-bc9da5b7ef75",
+			"name": "Create aircraft",
+			"url": "http://localhost:8080/api/aircraft",
+			"time": 46,
+			"responseCode": {
+				"code": 201,
+				"name": "Created"
+			},
+			"tests": {
+				"HTTP 201": true,
+				"Generated numeric ID": true
+			},
+			"testPassFailCounts": {
+				"HTTP 201": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Generated numeric ID": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				46
+			],
+			"allTests": [
+				{
+					"HTTP 201": true,
+					"Generated numeric ID": true
+				}
+			]
+		},
+		{
+			"id": "abdd26b9-1a4d-40a9-8dc9-e71b9345a65c",
+			"name": "List aircraft",
+			"url": "http://localhost:8080/api/aircraft",
+			"time": 20,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"HTTP 200": true,
+				"Created record is listed": true
+			},
+			"testPassFailCounts": {
+				"HTTP 200": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Created record is listed": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				20
+			],
+			"allTests": [
+				{
+					"HTTP 200": true,
+					"Created record is listed": true
+				}
+			]
+		},
+		{
+			"id": "c830cdb0-b210-48d2-bc46-e9f658c48072",
+			"name": "Get aircraft by ID",
+			"url": "http://localhost:8080/api/aircraft/1",
+			"time": 16,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"HTTP 200": true,
+				"Correct ID": true
+			},
+			"testPassFailCounts": {
+				"HTTP 200": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Correct ID": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				16
+			],
+			"allTests": [
+				{
+					"HTTP 200": true,
+					"Correct ID": true
+				}
+			]
+		},
+		{
+			"id": "af9ec6cc-fa0c-4426-916c-4b55acec1862",
+			"name": "Update aircraft",
+			"url": "http://localhost:8080/api/aircraft/1",
+			"time": 22,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"HTTP 200": true,
+				"Updated capacity": true
+			},
+			"testPassFailCounts": {
+				"HTTP 200": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Updated capacity": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				22
+			],
+			"allTests": [
+				{
+					"HTTP 200": true,
+					"Updated capacity": true
+				}
+			]
+		},
+		{
+			"id": "1812d3a0-b082-45d7-9b65-cd7489d24068",
+			"name": "Create departure gate",
+			"url": "http://localhost:8080/api/gates",
+			"time": 27,
+			"responseCode": {
+				"code": 201,
+				"name": "Created"
+			},
+			"tests": {
+				"HTTP 201": true,
+				"Generated numeric ID": true
+			},
+			"testPassFailCounts": {
+				"HTTP 201": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Generated numeric ID": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				27
+			],
+			"allTests": [
+				{
+					"HTTP 201": true,
+					"Generated numeric ID": true
+				}
+			]
+		},
+		{
+			"id": "d2bc9d1b-0c10-429b-892f-bf5ad447de8b",
+			"name": "Create arrival gate",
+			"url": "http://localhost:8080/api/gates",
+			"time": 16,
+			"responseCode": {
+				"code": 201,
+				"name": "Created"
+			},
+			"tests": {
+				"HTTP 201": true,
+				"Generated numeric ID": true
+			},
+			"testPassFailCounts": {
+				"HTTP 201": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Generated numeric ID": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				16
+			],
+			"allTests": [
+				{
+					"HTTP 201": true,
+					"Generated numeric ID": true
+				}
+			]
+		},
+		{
+			"id": "a362a788-7165-4b0f-962b-f8c7cd67d77e",
+			"name": "List gates",
+			"url": "http://localhost:8080/api/gates",
+			"time": 14,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"HTTP 200": true,
+				"Created record is listed": true
+			},
+			"testPassFailCounts": {
+				"HTTP 200": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Created record is listed": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				14
+			],
+			"allTests": [
+				{
+					"HTTP 200": true,
+					"Created record is listed": true
+				}
+			]
+		},
+		{
+			"id": "c394e983-4e1f-4377-90c7-f06682f1474c",
+			"name": "Get gates by ID",
+			"url": "http://localhost:8080/api/gates/1",
+			"time": 19,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"HTTP 200": true,
+				"Correct ID": true
+			},
+			"testPassFailCounts": {
+				"HTTP 200": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Correct ID": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				19
+			],
+			"allTests": [
+				{
+					"HTTP 200": true,
+					"Correct ID": true
+				}
+			]
+		},
+		{
+			"id": "5dfd57be-611c-49d5-8fc7-1da99f950ac4",
+			"name": "Update gates",
+			"url": "http://localhost:8080/api/gates/1",
+			"time": 17,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"HTTP 200": true,
+				"Updated gateNumber": true
+			},
+			"testPassFailCounts": {
+				"HTTP 200": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Updated gateNumber": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				17
+			],
+			"allTests": [
+				{
+					"HTTP 200": true,
+					"Updated gateNumber": true
+				}
+			]
+		},
+		{
+			"id": "4a52a10b-f6ff-43cf-b355-36e921c00dc0",
+			"name": "Create flight",
+			"url": "http://localhost:8080/api/flights",
+			"time": 76,
+			"responseCode": {
+				"code": 201,
+				"name": "Created"
+			},
+			"tests": {
+				"HTTP 201": true,
+				"Generated numeric ID": true
+			},
+			"testPassFailCounts": {
+				"HTTP 201": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Generated numeric ID": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				76
+			],
+			"allTests": [
+				{
+					"HTTP 201": true,
+					"Generated numeric ID": true
+				}
+			]
+		},
+		{
+			"id": "32bd6812-66f1-44d5-bf9c-c075adef92fb",
+			"name": "List flights",
+			"url": "http://localhost:8080/api/flights",
+			"time": 29,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"HTTP 200": true,
+				"Created record is listed": true
+			},
+			"testPassFailCounts": {
+				"HTTP 200": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Created record is listed": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				29
+			],
+			"allTests": [
+				{
+					"HTTP 200": true,
+					"Created record is listed": true
+				}
+			]
+		},
+		{
+			"id": "fff2b868-6b4d-4a6d-abcf-0cd0e57e1264",
+			"name": "Get flights by ID",
+			"url": "http://localhost:8080/api/flights/1",
+			"time": 41,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"HTTP 200": true,
+				"Correct ID": true
+			},
+			"testPassFailCounts": {
+				"HTTP 200": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Correct ID": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				41
+			],
+			"allTests": [
+				{
+					"HTTP 200": true,
+					"Correct ID": true
+				}
+			]
+		},
+		{
+			"id": "de506436-55e4-40c7-9277-d6dfcf81d863",
+			"name": "Update flights",
+			"url": "http://localhost:8080/api/flights/1",
+			"time": 48,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"HTTP 200": true,
+				"Updated status": true
+			},
+			"testPassFailCounts": {
+				"HTTP 200": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Updated status": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				48
+			],
+			"allTests": [
+				{
+					"HTTP 200": true,
+					"Updated status": true
+				}
+			]
+		},
+		{
+			"id": "b4ec501a-0509-4fbb-a0d1-6c243c9891c0",
+			"name": "Arrivals",
+			"url": "http://localhost:8080/api/flights/arrivals?airportId=2",
+			"time": 492,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"HTTP 200": true,
+				"Expected record returned": true
+			},
+			"testPassFailCounts": {
+				"HTTP 200": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Expected record returned": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				492
+			],
+			"allTests": [
+				{
+					"HTTP 200": true,
+					"Expected record returned": true
+				}
+			]
+		},
+		{
+			"id": "959eb6fa-d798-4630-9a24-3864cc8c2b91",
+			"name": "Departures",
+			"url": "http://localhost:8080/api/flights/departures?airportId=1",
+			"time": 72,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"HTTP 200": true,
+				"Expected record returned": true
+			},
+			"testPassFailCounts": {
+				"HTTP 200": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Expected record returned": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				72
+			],
+			"allTests": [
+				{
+					"HTTP 200": true,
+					"Expected record returned": true
+				}
+			]
+		},
+		{
+			"id": "d222b5cf-6ea4-41be-97b3-a72608068ba9",
+			"name": "Status and flight number filter",
+			"url": "http://localhost:8080/api/flights?status=DELAYED&flightNumber=DEMO-1796242876721",
+			"time": 67,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"HTTP 200": true,
+				"Expected record returned": true
+			},
+			"testPassFailCounts": {
+				"HTTP 200": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Expected record returned": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				67
+			],
+			"allTests": [
+				{
+					"HTTP 200": true,
+					"Expected record returned": true
+				}
+			]
+		},
+		{
+			"id": "2e40b5ab-b32f-4c5c-9ada-f89720bac995",
+			"name": "Airport gate filter",
+			"url": "http://localhost:8080/api/gates?airportId=1",
+			"time": 45,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"HTTP 200": true,
+				"Expected record returned": true
+			},
+			"testPassFailCounts": {
+				"HTTP 200": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Expected record returned": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				45
+			],
+			"allTests": [
+				{
+					"HTTP 200": true,
+					"Expected record returned": true
+				}
+			]
+		},
+		{
+			"id": "3154b6d1-aaa0-4f72-bd23-0ff79bd4b4dd",
+			"name": "Reject duplicate airport code",
+			"url": "http://localhost:8080/api/airports",
+			"time": 146,
+			"responseCode": {
+				"code": 409,
+				"name": "Conflict"
+			},
+			"tests": {
+				"HTTP 409": true
+			},
+			"testPassFailCounts": {
+				"HTTP 409": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				146
+			],
+			"allTests": [
+				{
+					"HTTP 409": true
+				}
+			]
+		},
+		{
+			"id": "3b8ec02b-78a8-4b24-ac6a-78055697bb44",
+			"name": "Reject invalid airport code",
+			"url": "http://localhost:8080/api/airports",
+			"time": 37,
+			"responseCode": {
+				"code": 400,
+				"name": "Bad Request"
+			},
+			"tests": {
+				"HTTP 400": true
+			},
+			"testPassFailCounts": {
+				"HTTP 400": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				37
+			],
+			"allTests": [
+				{
+					"HTTP 400": true
+				}
+			]
+		},
+		{
+			"id": "b4dec663-9f5d-456c-b3b3-d20c064697b9",
+			"name": "Reject invalid aircraft capacity",
+			"url": "http://localhost:8080/api/aircraft",
+			"time": 12,
+			"responseCode": {
+				"code": 400,
+				"name": "Bad Request"
+			},
+			"tests": {
+				"HTTP 400": true
+			},
+			"testPassFailCounts": {
+				"HTTP 400": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				12
+			],
+			"allTests": [
+				{
+					"HTTP 400": true
+				}
+			]
+		},
+		{
+			"id": "a73afb34-803e-4c1a-adc8-96022edbbeed",
+			"name": "Reject arrival before departure",
+			"url": "http://localhost:8080/api/flights",
+			"time": 25,
+			"responseCode": {
+				"code": 400,
+				"name": "Bad Request"
+			},
+			"tests": {
+				"HTTP 400": true
+			},
+			"testPassFailCounts": {
+				"HTTP 400": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				25
+			],
+			"allTests": [
+				{
+					"HTTP 400": true
+				}
+			]
+		},
+		{
+			"id": "c87b1668-6134-4288-85cd-ad3965f5c45e",
+			"name": "Reject mismatched departure gate",
+			"url": "http://localhost:8080/api/flights",
+			"time": 24,
+			"responseCode": {
+				"code": 400,
+				"name": "Bad Request"
+			},
+			"tests": {
+				"HTTP 400": true
+			},
+			"testPassFailCounts": {
+				"HTTP 400": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				24
+			],
+			"allTests": [
+				{
+					"HTTP 400": true
+				}
+			]
+		},
+		{
+			"id": "b4bb8eb7-3508-4b9e-a21a-4bcef8c96f2f",
+			"name": "Reject deleting airport referenced by flight",
+			"url": "http://localhost:8080/api/airports/1",
+			"time": 26,
+			"responseCode": {
+				"code": 409,
+				"name": "Conflict"
+			},
+			"tests": {
+				"HTTP 409": true
+			},
+			"testPassFailCounts": {
+				"HTTP 409": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				26
+			],
+			"allTests": [
+				{
+					"HTTP 409": true
+				}
+			]
+		},
+		{
+			"id": "3ddbc897-b041-485e-8dd8-ba237dcd5974",
+			"name": "Delete flight",
+			"url": "http://localhost:8080/api/flights/1",
+			"time": 18,
+			"responseCode": {
+				"code": 204,
+				"name": "No Content"
+			},
+			"tests": {
+				"HTTP 204": true
+			},
+			"testPassFailCounts": {
+				"HTTP 204": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				18
+			],
+			"allTests": [
+				{
+					"HTTP 204": true
+				}
+			]
+		},
+		{
+			"id": "a15950fe-0a05-4237-9bc7-c230703f050b",
+			"name": "Deleted flight returns 404",
+			"url": "http://localhost:8080/api/flights/1",
+			"time": 12,
+			"responseCode": {
+				"code": 404,
+				"name": "Not Found"
+			},
+			"tests": {
+				"HTTP 404": true
+			},
+			"testPassFailCounts": {
+				"HTTP 404": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				12
+			],
+			"allTests": [
+				{
+					"HTTP 404": true
+				}
+			]
+		},
+		{
+			"id": "89c5f28f-4293-4954-bf43-376391b46051",
+			"name": "Delete arrival gate",
+			"url": "http://localhost:8080/api/gates/2",
+			"time": 13,
+			"responseCode": {
+				"code": 204,
+				"name": "No Content"
+			},
+			"tests": {
+				"HTTP 204": true
+			},
+			"testPassFailCounts": {
+				"HTTP 204": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				13
+			],
+			"allTests": [
+				{
+					"HTTP 204": true
+				}
+			]
+		},
+		{
+			"id": "9b8419d9-1966-4fd8-aced-b46841aeb70a",
+			"name": "Delete departure gate",
+			"url": "http://localhost:8080/api/gates/1",
+			"time": 12,
+			"responseCode": {
+				"code": 204,
+				"name": "No Content"
+			},
+			"tests": {
+				"HTTP 204": true
+			},
+			"testPassFailCounts": {
+				"HTTP 204": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				12
+			],
+			"allTests": [
+				{
+					"HTTP 204": true
+				}
+			]
+		},
+		{
+			"id": "489e4f01-e1ea-4144-8658-340967d58c63",
+			"name": "Delete aircraft",
+			"url": "http://localhost:8080/api/aircraft/1",
+			"time": 17,
+			"responseCode": {
+				"code": 204,
+				"name": "No Content"
+			},
+			"tests": {
+				"HTTP 204": true
+			},
+			"testPassFailCounts": {
+				"HTTP 204": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				17
+			],
+			"allTests": [
+				{
+					"HTTP 204": true
+				}
+			]
+		},
+		{
+			"id": "d6c28453-07e4-44f2-900f-83c239400a4c",
+			"name": "Delete airline",
+			"url": "http://localhost:8080/api/airlines/1",
+			"time": 13,
+			"responseCode": {
+				"code": 204,
+				"name": "No Content"
+			},
+			"tests": {
+				"HTTP 204": true
+			},
+			"testPassFailCounts": {
+				"HTTP 204": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				13
+			],
+			"allTests": [
+				{
+					"HTTP 204": true
+				}
+			]
+		},
+		{
+			"id": "37578f51-bcfe-4b68-8c90-0e1fd3647618",
+			"name": "Delete destination airport",
+			"url": "http://localhost:8080/api/airports/2",
+			"time": 12,
+			"responseCode": {
+				"code": 204,
+				"name": "No Content"
+			},
+			"tests": {
+				"HTTP 204": true
+			},
+			"testPassFailCounts": {
+				"HTTP 204": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				12
+			],
+			"allTests": [
+				{
+					"HTTP 204": true
+				}
+			]
+		},
+		{
+			"id": "21b8ea68-67d2-4fae-bd4d-56c750e1a019",
+			"name": "Delete origin airport",
+			"url": "http://localhost:8080/api/airports/1",
+			"time": 13,
+			"responseCode": {
+				"code": 204,
+				"name": "No Content"
+			},
+			"tests": {
+				"HTTP 204": true
+			},
+			"testPassFailCounts": {
+				"HTTP 204": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				13
+			],
+			"allTests": [
+				{
+					"HTTP 204": true
+				}
+			]
+		}
+	],
+	"count": 1,
+	"totalTime": 1875,
+	"collection": {
+		"requests": [
+			{
+				"id": "37c2397d-ba3b-4c4d-b36c-4570ad07f5f6",
+				"method": "GET"
+			},
+			{
+				"id": "0d417263-4616-4a86-86c1-00d5cb80c7ec",
+				"method": "POST"
+			},
+			{
+				"id": "46c40c76-aced-48ad-97c1-dca9499ec56c",
+				"method": "POST"
+			},
+			{
+				"id": "5bfbb537-fd5f-4cfa-9dfe-39bc3a5b5a75",
+				"method": "GET"
+			},
+			{
+				"id": "a0a662a9-5494-4aa0-9481-28c697d6b304",
+				"method": "GET"
+			},
+			{
+				"id": "221ce7ec-e3d5-499d-8ec2-76b2b6e77ce5",
+				"method": "PUT"
+			},
+			{
+				"id": "021ecf0c-606f-4ffe-8be1-b30bc27d20c0",
+				"method": "POST"
+			},
+			{
+				"id": "c6f35a1b-94c3-4410-8887-97e47c38d460",
+				"method": "GET"
+			},
+			{
+				"id": "69a2342f-1fa0-4e1e-b85d-a15c95c0789a",
+				"method": "GET"
+			},
+			{
+				"id": "3c464e22-9aa5-4a40-9f29-8ef444e71f39",
+				"method": "PUT"
+			},
+			{
+				"id": "8b7860fe-1141-48ca-b953-bc9da5b7ef75",
+				"method": "POST"
+			},
+			{
+				"id": "abdd26b9-1a4d-40a9-8dc9-e71b9345a65c",
+				"method": "GET"
+			},
+			{
+				"id": "c830cdb0-b210-48d2-bc46-e9f658c48072",
+				"method": "GET"
+			},
+			{
+				"id": "af9ec6cc-fa0c-4426-916c-4b55acec1862",
+				"method": "PUT"
+			},
+			{
+				"id": "1812d3a0-b082-45d7-9b65-cd7489d24068",
+				"method": "POST"
+			},
+			{
+				"id": "d2bc9d1b-0c10-429b-892f-bf5ad447de8b",
+				"method": "POST"
+			},
+			{
+				"id": "a362a788-7165-4b0f-962b-f8c7cd67d77e",
+				"method": "GET"
+			},
+			{
+				"id": "c394e983-4e1f-4377-90c7-f06682f1474c",
+				"method": "GET"
+			},
+			{
+				"id": "5dfd57be-611c-49d5-8fc7-1da99f950ac4",
+				"method": "PUT"
+			},
+			{
+				"id": "4a52a10b-f6ff-43cf-b355-36e921c00dc0",
+				"method": "POST"
+			},
+			{
+				"id": "32bd6812-66f1-44d5-bf9c-c075adef92fb",
+				"method": "GET"
+			},
+			{
+				"id": "fff2b868-6b4d-4a6d-abcf-0cd0e57e1264",
+				"method": "GET"
+			},
+			{
+				"id": "de506436-55e4-40c7-9277-d6dfcf81d863",
+				"method": "PUT"
+			},
+			{
+				"id": "b4ec501a-0509-4fbb-a0d1-6c243c9891c0",
+				"method": "GET"
+			},
+			{
+				"id": "959eb6fa-d798-4630-9a24-3864cc8c2b91",
+				"method": "GET"
+			},
+			{
+				"id": "d222b5cf-6ea4-41be-97b3-a72608068ba9",
+				"method": "GET"
+			},
+			{
+				"id": "2e40b5ab-b32f-4c5c-9ada-f89720bac995",
+				"method": "GET"
+			},
+			{
+				"id": "3154b6d1-aaa0-4f72-bd23-0ff79bd4b4dd",
+				"method": "POST"
+			},
+			{
+				"id": "3b8ec02b-78a8-4b24-ac6a-78055697bb44",
+				"method": "POST"
+			},
+			{
+				"id": "b4dec663-9f5d-456c-b3b3-d20c064697b9",
+				"method": "POST"
+			},
+			{
+				"id": "a73afb34-803e-4c1a-adc8-96022edbbeed",
+				"method": "POST"
+			},
+			{
+				"id": "c87b1668-6134-4288-85cd-ad3965f5c45e",
+				"method": "POST"
+			},
+			{
+				"id": "b4bb8eb7-3508-4b9e-a21a-4bcef8c96f2f",
+				"method": "DELETE"
+			},
+			{
+				"id": "3ddbc897-b041-485e-8dd8-ba237dcd5974",
+				"method": "DELETE"
+			},
+			{
+				"id": "a15950fe-0a05-4237-9bc7-c230703f050b",
+				"method": "GET"
+			},
+			{
+				"id": "89c5f28f-4293-4954-bf43-376391b46051",
+				"method": "DELETE"
+			},
+			{
+				"id": "9b8419d9-1966-4fd8-aced-b46841aeb70a",
+				"method": "DELETE"
+			},
+			{
+				"id": "489e4f01-e1ea-4144-8658-340967d58c63",
+				"method": "DELETE"
+			},
+			{
+				"id": "d6c28453-07e4-44f2-900f-83c239400a4c",
+				"method": "DELETE"
+			},
+			{
+				"id": "37578f51-bcfe-4b68-8c90-0e1fd3647618",
+				"method": "DELETE"
+			},
+			{
+				"id": "21b8ea68-67d2-4fae-bd4d-56c750e1a019",
+				"method": "DELETE"
+			}
+		]
+	}
+}
