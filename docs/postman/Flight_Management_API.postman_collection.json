@@ -1,0 +1,1375 @@
+{
+  "info": {
+    "name": "Flight Management System — Local CRUD and validation",
+    "description": "Run the whole collection in order, one iteration, against local development MySQL only. Creates temporary fictional records, stores IDs returned by this run, verifies CRUD and filters, then removes its own records in reverse dependency order. If an unexpected HTTP status occurs, the runner stops; temporary records may remain. Do not run delete requests independently with stale variables. No real flight data.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ],
+  "item": [
+    {
+      "name": "00 — Health and initialize test run",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/actuator/health"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const ids = [\"originId\",\"destinationId\",\"airlineId\",\"aircraftId\",\"departureGateId\",\"arrivalGateId\",\"flightId\"];",
+              "ids.forEach(k => pm.collectionVariables.unset(k));",
+              "const letters = \"ABCDEFGHIJKLMNOPQRSTUVWXYZ\";",
+              "const pick = () => letters[Math.floor(Math.random()*letters.length)];",
+              "const prefix = pick()+pick();",
+              "pm.collectionVariables.set(\"originCode\",prefix+\"A\");",
+              "pm.collectionVariables.set(\"destinationCode\",prefix+\"B\");",
+              "pm.collectionVariables.set(\"airlineCode\",pick()+Math.floor(Math.random()*10));",
+              "pm.collectionVariables.set(\"runTag\",Date.now().toString());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code !== 200) { pm.execution.setNextRequest(null); } else {",
+              "    pm.test(\"Application is UP\", () => pm.expect(pm.response.json().status).to.eql(\"UP\"));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create origin airport",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/airports",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Demo Origin Airport\",\n  \"iataCode\": \"{{originCode}}\",\n  \"city\": \"St. John\\u2019s\",\n  \"country\": \"Canada\",\n  \"timezone\": \"America/St_Johns\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code !== 201) { pm.execution.setNextRequest(null); } else {",
+              "    const data = pm.response.json();",
+              "    pm.test(\"Generated numeric ID\", () => pm.expect(data.id).to.be.a(\"number\"));",
+              "    if (!Number.isSafeInteger(data.id) || data.id <= 0) { pm.execution.setNextRequest(null); } else { pm.collectionVariables.set(\"originId\", data.id); }",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create destination airport",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/airports",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Demo Destination Airport\",\n  \"iataCode\": \"{{destinationCode}}\",\n  \"city\": \"Toronto\",\n  \"country\": \"Canada\",\n  \"timezone\": \"America/Toronto\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code !== 201) { pm.execution.setNextRequest(null); } else {",
+              "    const data = pm.response.json();",
+              "    pm.test(\"Generated numeric ID\", () => pm.expect(data.id).to.be.a(\"number\"));",
+              "    if (!Number.isSafeInteger(data.id) || data.id <= 0) { pm.execution.setNextRequest(null); } else { pm.collectionVariables.set(\"destinationId\", data.id); }",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List airports",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/airports"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code !== 200) { pm.execution.setNextRequest(null); } else {",
+              "    pm.test(\"Created record is listed\", () => pm.expect(pm.response.json().some(x => x.id === Number(pm.collectionVariables.get(\"originId\")))).to.eql(true));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get airports by ID",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/airports/{{originId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code !== 200) { pm.execution.setNextRequest(null); } else {",
+              "    pm.test(\"Correct ID\", () => pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get(\"originId\"))));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update airports",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/airports/{{originId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Demo Origin Airport Updated\",\n  \"iataCode\": \"{{originCode}}\",\n  \"city\": \"St. John\\u2019s\",\n  \"country\": \"Canada\",\n  \"timezone\": \"America/St_Johns\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code !== 200) { pm.execution.setNextRequest(null); } else {",
+              "    pm.test(\"Updated name\", () => pm.expect(pm.response.json().name).to.eql(\"Demo Origin Airport Updated\"));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create airline",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/airlines",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Demo Airline\",\n  \"iataCode\": \"{{airlineCode}}\",\n  \"country\": \"Canada\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code !== 201) { pm.execution.setNextRequest(null); } else {",
+              "    const data = pm.response.json();",
+              "    pm.test(\"Generated numeric ID\", () => pm.expect(data.id).to.be.a(\"number\"));",
+              "    if (!Number.isSafeInteger(data.id) || data.id <= 0) { pm.execution.setNextRequest(null); } else { pm.collectionVariables.set(\"airlineId\", data.id); }",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List airlines",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/airlines"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code !== 200) { pm.execution.setNextRequest(null); } else {",
+              "    pm.test(\"Created record is listed\", () => pm.expect(pm.response.json().some(x => x.id === Number(pm.collectionVariables.get(\"airlineId\")))).to.eql(true));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get airlines by ID",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/airlines/{{airlineId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code !== 200) { pm.execution.setNextRequest(null); } else {",
+              "    pm.test(\"Correct ID\", () => pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get(\"airlineId\"))));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update airlines",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/airlines/{{airlineId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Demo Airline Updated\",\n  \"iataCode\": \"{{airlineCode}}\",\n  \"country\": \"Canada\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code !== 200) { pm.execution.setNextRequest(null); } else {",
+              "    pm.test(\"Updated name\", () => pm.expect(pm.response.json().name).to.eql(\"Demo Airline Updated\"));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create aircraft",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/aircraft",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"registrationNumber\": \"DEMO-{{runTag}}\",\n  \"manufacturer\": \"Airbus\",\n  \"model\": \"A320\",\n  \"capacity\": 150,\n  \"airlineId\": {{airlineId}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code !== 201) { pm.execution.setNextRequest(null); } else {",
+              "    const data = pm.response.json();",
+              "    pm.test(\"Generated numeric ID\", () => pm.expect(data.id).to.be.a(\"number\"));",
+              "    if (!Number.isSafeInteger(data.id) || data.id <= 0) { pm.execution.setNextRequest(null); } else { pm.collectionVariables.set(\"aircraftId\", data.id); }",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List aircraft",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/aircraft"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code !== 200) { pm.execution.setNextRequest(null); } else {",
+              "    pm.test(\"Created record is listed\", () => pm.expect(pm.response.json().some(x => x.id === Number(pm.collectionVariables.get(\"aircraftId\")))).to.eql(true));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get aircraft by ID",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/aircraft/{{aircraftId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code !== 200) { pm.execution.setNextRequest(null); } else {",
+              "    pm.test(\"Correct ID\", () => pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get(\"aircraftId\"))));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update aircraft",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/aircraft/{{aircraftId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"registrationNumber\": \"DEMO-{{runTag}}\",\n  \"manufacturer\": \"Airbus\",\n  \"model\": \"A320\",\n  \"capacity\": 160,\n  \"airlineId\": {{airlineId}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code !== 200) { pm.execution.setNextRequest(null); } else {",
+              "    pm.test(\"Updated capacity\", () => pm.expect(pm.response.json().capacity).to.eql(160));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create departure gate",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/gates",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"gateNumber\": \"A2\",\n  \"terminal\": \"1\",\n  \"airportId\": {{originId}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code !== 201) { pm.execution.setNextRequest(null); } else {",
+              "    const data = pm.response.json();",
+              "    pm.test(\"Generated numeric ID\", () => pm.expect(data.id).to.be.a(\"number\"));",
+              "    if (!Number.isSafeInteger(data.id) || data.id <= 0) { pm.execution.setNextRequest(null); } else { pm.collectionVariables.set(\"departureGateId\", data.id); }",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create arrival gate",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/gates",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"gateNumber\": \"B4\",\n  \"terminal\": \"1\",\n  \"airportId\": {{destinationId}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code !== 201) { pm.execution.setNextRequest(null); } else {",
+              "    const data = pm.response.json();",
+              "    pm.test(\"Generated numeric ID\", () => pm.expect(data.id).to.be.a(\"number\"));",
+              "    if (!Number.isSafeInteger(data.id) || data.id <= 0) { pm.execution.setNextRequest(null); } else { pm.collectionVariables.set(\"arrivalGateId\", data.id); }",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List gates",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/gates"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code !== 200) { pm.execution.setNextRequest(null); } else {",
+              "    pm.test(\"Created record is listed\", () => pm.expect(pm.response.json().some(x => x.id === Number(pm.collectionVariables.get(\"departureGateId\")))).to.eql(true));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get gates by ID",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/gates/{{departureGateId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code !== 200) { pm.execution.setNextRequest(null); } else {",
+              "    pm.test(\"Correct ID\", () => pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get(\"departureGateId\"))));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update gates",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/gates/{{departureGateId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"gateNumber\": \"A3\",\n  \"terminal\": \"1\",\n  \"airportId\": {{originId}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code !== 200) { pm.execution.setNextRequest(null); } else {",
+              "    pm.test(\"Updated gateNumber\", () => pm.expect(pm.response.json().gateNumber).to.eql(\"A3\"));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create flight",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/flights",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"flightNumber\": \"DEMO-{{runTag}}\",\n  \"airlineId\": {{airlineId}},\n  \"aircraftId\": {{aircraftId}},\n  \"originAirportId\": {{originId}},\n  \"destinationAirportId\": {{destinationId}},\n  \"departureGateId\": {{departureGateId}},\n  \"arrivalGateId\": {{arrivalGateId}},\n  \"scheduledDeparture\": \"2027-01-10T12:00:00Z\",\n  \"scheduledArrival\": \"2027-01-10T15:00:00Z\",\n  \"status\": \"SCHEDULED\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code !== 201) { pm.execution.setNextRequest(null); } else {",
+              "    const data = pm.response.json();",
+              "    pm.test(\"Generated numeric ID\", () => pm.expect(data.id).to.be.a(\"number\"));",
+              "    if (!Number.isSafeInteger(data.id) || data.id <= 0) { pm.execution.setNextRequest(null); } else { pm.collectionVariables.set(\"flightId\", data.id); }",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List flights",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/flights"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code !== 200) { pm.execution.setNextRequest(null); } else {",
+              "    pm.test(\"Created record is listed\", () => pm.expect(pm.response.json().some(x => x.id === Number(pm.collectionVariables.get(\"flightId\")))).to.eql(true));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get flights by ID",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/flights/{{flightId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code !== 200) { pm.execution.setNextRequest(null); } else {",
+              "    pm.test(\"Correct ID\", () => pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get(\"flightId\"))));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update flights",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/flights/{{flightId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"flightNumber\": \"DEMO-{{runTag}}\",\n  \"airlineId\": {{airlineId}},\n  \"aircraftId\": {{aircraftId}},\n  \"originAirportId\": {{originId}},\n  \"destinationAirportId\": {{destinationId}},\n  \"departureGateId\": {{departureGateId}},\n  \"arrivalGateId\": {{arrivalGateId}},\n  \"scheduledDeparture\": \"2027-01-10T12:00:00Z\",\n  \"scheduledArrival\": \"2027-01-10T15:00:00Z\",\n  \"status\": \"DELAYED\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code !== 200) { pm.execution.setNextRequest(null); } else {",
+              "    pm.test(\"Updated status\", () => pm.expect(pm.response.json().status).to.eql(\"DELAYED\"));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Arrivals",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/flights/arrivals?airportId={{destinationId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code !== 200) { pm.execution.setNextRequest(null); } else {",
+              "    pm.test(\"Expected record returned\", () => pm.expect(pm.response.json().some(x => x.id === Number(pm.collectionVariables.get(\"flightId\")))).to.eql(true));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Departures",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/flights/departures?airportId={{originId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code !== 200) { pm.execution.setNextRequest(null); } else {",
+              "    pm.test(\"Expected record returned\", () => pm.expect(pm.response.json().some(x => x.id === Number(pm.collectionVariables.get(\"flightId\")))).to.eql(true));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Status and flight number filter",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/flights?status=DELAYED&flightNumber=DEMO-{{runTag}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code !== 200) { pm.execution.setNextRequest(null); } else {",
+              "    pm.test(\"Expected record returned\", () => pm.expect(pm.response.json().some(x => x.id === Number(pm.collectionVariables.get(\"flightId\")))).to.eql(true));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Airport gate filter",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/gates?airportId={{originId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code !== 200) { pm.execution.setNextRequest(null); } else {",
+              "    pm.test(\"Expected record returned\", () => pm.expect(pm.response.json().some(x => x.id === Number(pm.collectionVariables.get(\"departureGateId\")))).to.eql(true));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject duplicate airport code",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/airports",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Demo Origin Airport\",\n  \"iataCode\": \"{{originCode}}\",\n  \"city\": \"St. John\\u2019s\",\n  \"country\": \"Canada\",\n  \"timezone\": \"America/St_Johns\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });",
+              "if (pm.response.code !== 409) { pm.execution.setNextRequest(null); } else {",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject invalid airport code",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/airports",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Demo Origin Airport\",\n  \"iataCode\": \"xx\",\n  \"city\": \"St. John\\u2019s\",\n  \"country\": \"Canada\",\n  \"timezone\": \"America/St_Johns\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+              "if (pm.response.code !== 400) { pm.execution.setNextRequest(null); } else {",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject invalid aircraft capacity",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/aircraft",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"registrationNumber\": \"DEMO-{{runTag}}\",\n  \"manufacturer\": \"Airbus\",\n  \"model\": \"A320\",\n  \"capacity\": 0,\n  \"airlineId\": {{airlineId}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+              "if (pm.response.code !== 400) { pm.execution.setNextRequest(null); } else {",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject arrival before departure",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/flights",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"flightNumber\": \"DEMO-{{runTag}}\",\n  \"airlineId\": {{airlineId}},\n  \"aircraftId\": {{aircraftId}},\n  \"originAirportId\": {{originId}},\n  \"destinationAirportId\": {{destinationId}},\n  \"departureGateId\": {{departureGateId}},\n  \"arrivalGateId\": {{arrivalGateId}},\n  \"scheduledDeparture\": \"2027-01-10T12:00:00Z\",\n  \"scheduledArrival\": \"2027-01-10T11:00:00Z\",\n  \"status\": \"SCHEDULED\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+              "if (pm.response.code !== 400) { pm.execution.setNextRequest(null); } else {",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject mismatched departure gate",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/flights",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"flightNumber\": \"DEMO-{{runTag}}\",\n  \"airlineId\": {{airlineId}},\n  \"aircraftId\": {{aircraftId}},\n  \"originAirportId\": {{originId}},\n  \"destinationAirportId\": {{destinationId}},\n  \"departureGateId\": {{arrivalGateId}},\n  \"arrivalGateId\": {{arrivalGateId}},\n  \"scheduledDeparture\": \"2027-01-10T12:00:00Z\",\n  \"scheduledArrival\": \"2027-01-10T15:00:00Z\",\n  \"status\": \"SCHEDULED\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+              "if (pm.response.code !== 400) { pm.execution.setNextRequest(null); } else {",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject deleting airport referenced by flight",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/airports/{{originId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });",
+              "if (pm.response.code !== 409) { pm.execution.setNextRequest(null); } else {",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete flight",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/flights/{{flightId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });",
+              "if (pm.response.code !== 204) { pm.execution.setNextRequest(null); } else {",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Deleted flight returns 404",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/flights/{{flightId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });",
+              "if (pm.response.code !== 404) { pm.execution.setNextRequest(null); } else {",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete arrival gate",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/gates/{{arrivalGateId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });",
+              "if (pm.response.code !== 204) { pm.execution.setNextRequest(null); } else {",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete departure gate",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/gates/{{departureGateId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });",
+              "if (pm.response.code !== 204) { pm.execution.setNextRequest(null); } else {",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete aircraft",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/aircraft/{{aircraftId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });",
+              "if (pm.response.code !== 204) { pm.execution.setNextRequest(null); } else {",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete airline",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/airlines/{{airlineId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });",
+              "if (pm.response.code !== 204) { pm.execution.setNextRequest(null); } else {",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete destination airport",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/airports/{{destinationId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });",
+              "if (pm.response.code !== 204) { pm.execution.setNextRequest(null); } else {",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete origin airport",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/airports/{{originId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });",
+              "if (pm.response.code !== 204) { pm.execution.setNextRequest(null); } else {",
+              "}"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const url = pm.variables.get(\"baseUrl\");",
+          "if (![\"http://localhost:8080\", \"http://127.0.0.1:8080\"].includes(url)) {",
+          "    pm.execution.skipRequest();",
+          "    throw new Error(\"Local test collection only: set baseUrl to localhost:8080.\");",
+          "}"
+        ]
+      }
+    }
+  ]
+}
