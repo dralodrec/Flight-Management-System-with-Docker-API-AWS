@@ -45,6 +45,12 @@ services:
       DB_PASSWORD: ${DB_PASSWORD}
       DB_DDL_AUTO: update
 
+      APP_ADMIN_USERNAME: ${APP_ADMIN_USERNAME:-admin}
+      APP_ADMIN_PASSWORD: ${APP_ADMIN_PASSWORD:?Set admin password}
+      APP_JWT_SECRET: ${APP_JWT_SECRET:?Set JWT secret}
+
+      APP_CORS_ORIGINS: "http://localhost:5173,http://127.0.0.1:5173"
+
     depends_on:
       mysql:
         condition: service_healthy
